@@ -8,6 +8,7 @@ param (
     [AllowNull()]
     [string] $spreadSheetId,
     [switch] ${what-if},
+    [switch] $deleteUnmatched,
     [switch] $interactive = $true
 )
 
@@ -56,9 +57,13 @@ $appPathRoot = Join-Path $repositoryRoot 'src'
 
 Start-AnkiWhenNeeded -AnkiPath (Join-Path $Env:LocalAppData 'Programs\Anki\anki.exe')
 
+$updateAnkiArguments = @("-i", $phraseBookFilePath, "-l", $logPath)
+if ($deleteUnmatched) {
+    $updateAnkiArguments += "--delete-unmatched"
+}
+
 Invoke-ExternalCommand dotnet run "--project" (Join-Path $appPathRoot 'UpdateAnki') `
     "--" `
-    "-i" $phraseBookFilePath `
-    "-l" $logPath
+    @updateAnkiArguments
 
 & (Join-Path $repositoryRoot 'external\ExportGooglePhraseBook\scripts\DeleteSpreadSheet.ps1') -spreadSheetId $spreadSheetId

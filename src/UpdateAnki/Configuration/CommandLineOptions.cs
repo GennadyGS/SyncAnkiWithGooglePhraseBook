@@ -10,6 +10,11 @@ internal sealed record CommandLineOptions
     [Option('l', "logPath", HelpText = "Log directory path")]
     public string? LogDirectoryPath { get; init; }
 
+    [Option(
+        "delete-unmatched",
+        HelpText = "Delete Anki notes that have no matching phrase in the input")]
+    public bool DeleteUnmatched { get; init; }
+
     [Option("what-if", HelpText = "What if")]
     public bool WhatIf { get; init; }
 }

@@ -43,7 +43,10 @@ internal sealed class UpdateAnkiService(
         var targetPhraseTranslations =
             await LoadAndDumpAnkiPhraseTranslationsAsync(ankiSettings, commandLineOptions);
         var changeSet = PhraseTranslationChangeSetCalculator
-            .CalculateChangeSet(relevantSourcePhraseTranslations, targetPhraseTranslations);
+            .CalculateChangeSet(
+                relevantSourcePhraseTranslations,
+                targetPhraseTranslations,
+                commandLineOptions.DeleteUnmatched);
         await UpdateAndDumpPhraseTranslationsAsync(changeSet, ankiSettings, commandLineOptions);
     }
 

@@ -60,6 +60,8 @@ The synchronization script reuses a responsive AnkiConnect instance; otherwise i
 
 The URL handler requires an absolute `exportGooglePhrasebookToAnki` URL with exactly one non-empty `spreadSheetId` query parameter, for example `exportGooglePhrasebookToAnki://open?spreadSheetId=<spreadsheet-id>`. Invalid URLs are rejected before the environment is changed.
 
+By default, Anki notes without a matching phrase are left untouched. Pass `-deleteUnmatched` to the synchronization script or the URL handler, or add `deleteUnmatched=true` to the URL, to delete them.
+
 Workflow and input-validation errors are written to the console and appended to `artifacts\logs\ScriptErrors.log`, including error location and stack trace. The synchronization script and URL handler pause on errors by default when console input is available, including when launched through the registered protocol, then exit with code 1. Pass `-interactive:$false` for unattended execution; redirected console input also disables the pause. If the log cannot be written, that failure is reported in the console before pausing.
 
 The [protocol registration script](./scripts/CustomUrlProtocol/RegisterCustomUrlProtocolForAnki.ps1) accepts `-what-if` to preview registration without writing to the registry. These guarantees apply to this repository's entry points, not direct invocations of the exporter submodule's scripts.

@@ -11,7 +11,8 @@ public static class PhraseTranslationChangeSetCalculator
     public static ChangeSet<PhraseTranslation, KeyValuePair<long, PhraseTranslation>>
         CalculateChangeSet(
             IReadOnlyCollection<PhraseTranslation> sourcePhraseTranslations,
-            IReadOnlyDictionary<long, PhraseTranslation> targetPhraseTranslations)
+            IReadOnlyDictionary<long, PhraseTranslation> targetPhraseTranslations,
+            bool deleteUnmatched = false)
     {
         var matchComparer = new PhraseTranslationMatchComparer();
         var distanceProvider = new PhraseTranslationDistanceProvider(matchComparer);
@@ -21,7 +22,7 @@ public static class PhraseTranslationChangeSetCalculator
             s => s,
             t => t.Value,
             deleteExcessMatched: true,
-            deleteUnmatched: false,
+            deleteUnmatched: deleteUnmatched,
             matchComparer: matchComparer,
             keyDistanceProvider: distanceProvider);
     }
