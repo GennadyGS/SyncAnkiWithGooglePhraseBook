@@ -48,13 +48,13 @@ With PowerShell 7.0 or later, Anki, and AnkiConnect configured:
 .\scripts\CustomUrlProtocol\RegisterCustomUrlProtocolForAnki.ps1
 ```
 
-Use `-what-if` for a side-effect-free preview of the workflow:
+Use `-what-if` to calculate the changes without modifying Google or Anki:
 
 ```powershell
 .\scripts\ExportGooglePhrasebookAndSyncAnki.ps1 -spreadSheetId '<spreadsheet-id>' -what-if
 ```
 
-For valid input, dry-run prints the planned operations and returns without accessing Google or Anki, starting or stopping Anki, running .NET commands, or writing exports, logs, or build output. It does not calculate individual Anki changes. The [URL handler](./scripts/ExportGooglePhrasebookAndSyncAnkiCustomUrlHandler.ps1) also accepts `-what-if` and preserves the `PLATFORM` environment variable in that mode.
+Dry-run reads the spreadsheet and Anki decks, then runs UpdateAnki with `--what-if`. The spreadsheet must already be shared with the exporter's service account, and AnkiConnect must already be running. Dry-run does not change sharing permissions, start Anki, modify notes, or delete the spreadsheet. The local export, logs, change-set dumps, and .NET build output may still be written. The [URL handler](./scripts/ExportGooglePhrasebookAndSyncAnkiCustomUrlHandler.ps1) also accepts `-what-if` and preserves the `PLATFORM` environment variable in that mode.
 
 The synchronization script reuses a responsive AnkiConnect instance; otherwise it starts Anki once in a separate console and waits up to 30 seconds for an AnkiConnect version response. Anki remains open independently when the synchronization console exits or is closed; successful protocol runs close their console automatically. Each probe times out after 2 seconds, so the final probe can extend the wait slightly. It does not stop Anki on failure. Check that AnkiConnect is installed and responding on `127.0.0.1:8765` if startup fails.
 

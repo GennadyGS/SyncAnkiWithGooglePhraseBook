@@ -26,12 +26,6 @@ if ([string]::IsNullOrWhiteSpace($spreadSheetId)) {
     throw "Invalid spreadsheet ID: a non-empty value is required."
 }
 
-if (${what-if}) {
-    Write-Host "Running in what-if mode. No changes will be applied."
-    Write-Host "Would export spreadsheet '$spreadSheetId', start Anki, synchronize translations, and delete the spreadsheet."
-    return
-}
-
 function Invoke-ExternalCommand {
     param(
         [Parameter(Mandatory=$true, Position=0)]
@@ -51,19 +45,26 @@ $outputPath = Join-Path $repositoryRoot 'artifacts\Output'
 $phraseBookFilePath = Join-Path $outputPath 'GooglePhrasebook.json'
 $appPathRoot = Join-Path $repositoryRoot 'src'
 
-& (Join-Path $repositoryRoot 'external\ExportGooglePhraseBook\scripts\ExportGooglePhrasebook.ps1') `
-    -spreadSheetId $spreadSheetId `
-    -outputFilePath $phraseBookFilePath
-
-Start-AnkiWhenNeeded -AnkiPath (Join-Path $Env:LocalAppData 'Programs\Anki\anki.exe')
-
 $updateAnkiArguments = @("-i", $phraseBookFilePath, "-l", $logPath)
 if ($deleteUnmatched) {
     $updateAnkiArguments += "--delete-unmatched"
 }
 
+if (${what-if}) {
+    Write-Host "Running in what-if mode. No changes will be applied to Google or Anki."
+    $updateAnkiArguments += "--what-if"
+}
+
+& (Join-Path $repositoryRoot 'external\ExportGooglePhraseBook\scripts\ExportGooglePhrasebook.ps1') `
+    -spreadSheetId $spreadSheetId `
+    -outputFilePath $phraseBookFilePath `
+    -what-if:${what-if}
+
+Start-AnkiWhenNeeded -AnkiPath (Join-Path $Env:LocalAppData 'Programs\Anki\anki.exe') -what-if:${what-if}
+
 Invoke-ExternalCommand dotnet run "--project" (Join-Path $appPathRoot 'UpdateAnki') `
     "--" `
     @updateAnkiArguments
 
-& (Join-Path $repositoryRoot 'external\ExportGooglePhraseBook\scripts\DeleteSpreadSheet.ps1') -spreadSheetId $spreadSheetId
+& (Join-Path $repositoryRoot 'external\ExportGooglePhraseBook\scripts\DeleteSpreadSheet.ps1') `
+    -spreadSheetId $spreadSheetId -what-if:${what-if}

@@ -39,8 +39,14 @@ function Start-AnkiWhenNeeded {
     param(
         [string] $AnkiPath,
         [int] $StartupTimeoutSeconds = 30,
-        [int] $PollIntervalSeconds = 1
+        [int] $PollIntervalSeconds = 1,
+        [switch] ${what-if}
     )
+
+    if (${what-if}) {
+        Test-AnkiConnect
+        return
+    }
 
     try {
         Test-AnkiConnect
