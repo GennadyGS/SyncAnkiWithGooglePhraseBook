@@ -16,7 +16,7 @@ $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot 'Common.ps1')
 . (Join-Path $PSScriptRoot 'AnkiStartup.ps1')
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$logPath = Join-Path $repositoryRoot 'artifacts\logs'
+$logPath = "$repositoryRoot\artifacts\logs"
 trap {
     Write-ScriptError -ErrorRecord $_ -LogDirectory $logPath -Interactive $interactive
     exit 1
@@ -41,7 +41,7 @@ function Invoke-ExternalCommand {
     }
 }
 
-$outputPath = Join-Path $repositoryRoot 'artifacts\Output'
+$outputPath = "$repositoryRoot\artifacts\Output"
 $phraseBookFilePath = Join-Path $outputPath 'GooglePhrasebook.json'
 $appPathRoot = Join-Path $repositoryRoot 'src'
 
@@ -55,16 +55,16 @@ if (${what-if}) {
     $updateAnkiArguments += "--what-if"
 }
 
-& (Join-Path $repositoryRoot 'external\ExportGooglePhraseBook\scripts\ExportGooglePhrasebook.ps1') `
+& "$repositoryRoot\external\ExportGooglePhraseBook\scripts\ExportGooglePhrasebook.ps1" `
     -spreadSheetId $spreadSheetId `
     -outputFilePath $phraseBookFilePath `
     -what-if:${what-if}
 
-Start-AnkiWhenNeeded -AnkiPath (Join-Path $Env:LocalAppData 'Programs\Anki\anki.exe') -what-if:${what-if}
+Start-AnkiWhenNeeded -AnkiPath "$Env:LocalAppData\Programs\Anki\anki.exe" -what-if:${what-if}
 
 Invoke-ExternalCommand dotnet run "--project" (Join-Path $appPathRoot 'UpdateAnki') `
     "--" `
     @updateAnkiArguments
 
-& (Join-Path $repositoryRoot 'external\ExportGooglePhraseBook\scripts\DeleteSpreadSheet.ps1') `
+& "$repositoryRoot\external\ExportGooglePhraseBook\scripts\DeleteSpreadSheet.ps1" `
     -spreadSheetId $spreadSheetId -what-if:${what-if}
