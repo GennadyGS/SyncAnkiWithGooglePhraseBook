@@ -60,7 +60,7 @@ if (${what-if}) {
     -outputFilePath $phraseBookFilePath `
     -what-if:${what-if}
 
-Start-AnkiWhenNeeded -AnkiPath "$Env:LocalAppData\Programs\Anki\anki.exe" -what-if:${what-if}
+Start-AnkiWhenNeeded -AnkiPath "$Env:LocalAppData\Programs\Anki\anki.exe"
 
 Invoke-ExternalCommand dotnet run "--project" (Join-Path $appPathRoot 'UpdateAnki') `
     "--" `
