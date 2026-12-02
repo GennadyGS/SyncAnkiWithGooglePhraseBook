@@ -8,8 +8,8 @@ param (
     [AllowNull()]
     [string] $spreadSheetId,
     [switch] ${what-if},
-    [switch] $deleteUnmatched,
-    [switch] $interactive = $true
+    $deleteUnmatched = $true,
+    $interactive = $true
 )
 
 $ErrorActionPreference = "Stop"
